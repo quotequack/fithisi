@@ -9,7 +9,7 @@
   in {
     devShells."x86_64-linux".default = pkgs.mkShell {
       buildInputs =[
-        pkgs.alsaLib
+        pkgs.alsa-lib
         pkgs.cargo
         pkgs.rustc
       ];
