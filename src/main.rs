@@ -1,10 +1,32 @@
-use std::{cell::RefCell, rc::Rc, sync::{atomic::AtomicBool, Arc, Mutex}};
-
-use rodio::{source::{noise::*, *}, OutputStream, OutputStreamBuilder};
+use std::{sync::{atomic::{AtomicBool, Ordering}, Arc, Mutex}, thread, time::Duration};
+use rodio::{source::{noise::*, *}, OutputStreamBuilder};
 use inputbot::KeybdKey::*;
+
 const SAMPLE:u32= 48000;
-fn soundgen(m:&OutputStream,flavour:i32) {
-    match flavour {
+
+fn main() {
+    let flavour= Arc::new(Mutex::new(1));
+    let running = Arc::new(AtomicBool::new(false));
+    EscapeKey.bind(move||{
+        let wasrun = running.load(Ordering::SeqCst);
+        if !wasrun {
+            scnd(running.clone(), flavour.clone());
+        } else {
+            running.store(false, Ordering::SeqCst);
+            thread::sleep(Duration::from_millis(100));
+            scnd(running.clone(), flavour.clone());
+        }
+    });
+    inputbot::handle_input_events();
+}
+
+fn scnd(runflag:Arc<AtomicBool>, taste:Arc<Mutex<i32>>) {
+    runflag.store(true, Ordering::SeqCst);
+    let mut m = OutputStreamBuilder::open_default_stream()
+        .expect("OH GOD");
+    m.log_on_drop(false);
+    let mut tasty = taste.lock().unwrap();
+    match *tasty {
         1 => {
             let se = Brownian::new(SAMPLE);
             m.mixer().add(se.amplify(0.20));
@@ -27,18 +49,12 @@ fn soundgen(m:&OutputStream,flavour:i32) {
         },
         _ => println!("bad noise function input")
     };
-    println!("made")
-}
-fn main() {
-    let mut flavour= Arc::new(Mutex::new(1));
-    let mut taste = Arc::clone(&flavour);
-    let m: OutputStream = OutputStreamBuilder::open_default_stream()
-    .expect("open default output stream");
-    AKey.bind(move || {
-        let mut yum = taste.lock().unwrap();
-        *yum += 1;
-        soundgen(&m, *yum);
-        println!("change")
-    });
-    inputbot::handle_input_events();
+    *tasty += 1;
+    if *tasty > 5 {
+        *tasty = 1;
+    }
+    let runwait = runflag.clone();
+    while runwait.load(Ordering::SeqCst) {
+        thread::sleep(Duration::from_millis(50));
+    }
 }
