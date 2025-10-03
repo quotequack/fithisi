@@ -1,5 +1,9 @@
 # Fithisi
 ## Usage
+Launch from terminal with 
+```
+fithisi
+```
 While caps lock is toggled:
     F2 to start/switch noise flavour
     F3 to stop
