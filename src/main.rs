@@ -7,33 +7,27 @@ const SAMPLE:u32= 48000;
 fn main() {
     let flavour= Arc::new(Mutex::new(1));
     let running = Arc::new(AtomicBool::new(false));
-    // CapsLockKey.bind(move || {
-    //     let running = running.clone();
-    //     let flavour = flavour.clone();
-        F2Key.bind(move || {
-            while !CapsLockKey.is_toggled() {
-                return;
-            }
-            let wasrun = running.load(Ordering::SeqCst);
-            if !wasrun {
-                scnd(running.clone(), flavour.clone());
-            } else {
-                running.store(false, Ordering::SeqCst);
-                thread::sleep(Duration::from_millis(100));
-                scnd(running.clone(), flavour.clone());
-            }
-        });
-    // });
-    // EscapeKey.bind(move||{
-    //     let wasrun = running.load(Ordering::SeqCst);
-    //     if !wasrun {
-    //         scnd(running.clone(), flavour.clone());
-    //     } else {
-    //         running.store(false, Ordering::SeqCst);
-    //         thread::sleep(Duration::from_millis(100));
-    //         scnd(running.clone(), flavour.clone());
-    //     }
-    // });
+
+    F2Key.bind(move || {
+        while !CapsLockKey.is_toggled() {
+            return;
+        }
+        let wasrun = running.load(Ordering::SeqCst);
+        if !wasrun {
+            scnd(running.clone(), flavour.clone());
+        } else {
+            running.store(false, Ordering::SeqCst);
+            thread::sleep(Duration::from_millis(100));
+            scnd(running.clone(), flavour.clone());
+        }
+    });
+    F3Key.bind(|| {
+        while !CapsLockKey.is_toggled() {
+            return;
+        }
+        std::process::exit(0);
+    });
+
     inputbot::handle_input_events();
 }
 
